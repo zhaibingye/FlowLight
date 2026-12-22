@@ -2,7 +2,7 @@
 
 [项目入口](../README.md) · [模块边界](architecture.md) · [首次构建检查](roadmap.md)
 
-**三端开发构建已通过。** 当前采用的插件和直接依赖见[版本目录](../gradle/libs.versions.toml)，首次验证范围见[构建记录](first-build.md)。[本地打包与复查](m9.md)已接入运行时依赖清单和产物校验。完整的依赖锁定与正式发布许可仍待复核。
+**三端开发构建已通过。** 当前采用的插件和直接依赖见[版本目录](../gradle/libs.versions.toml)，首次验证范围见[构建记录](first-build.md)。[本地打包与复查](m9.md)已接入运行时依赖清单和产物校验。本次免费预发布的范围见[RC1 分发记录](distribution-rc1.md)。正式版需按实际依赖重新核对。
 
 ## 构建基线
 
@@ -56,7 +56,7 @@ Windows 测试片生成和解码分析可选用 [FFmpeg 官网列出的 Windows 
 
 ## 环境核查快照
 
-本机使用 Oracle JDK 25.0.5.1、命令行工具 24.0、Android CLI 1.1.17205650、VS Build Tools 18.13.2、MSVC 14.52.37025、Windows SDK 10.0.26100.0。见[迁移与验证结果](jdk25.md)。本地测试用的运行时仅供开发验证，正式分发仍需独立核对运行时与许可证。
+本机使用 Oracle JDK 25.0.5.1、命令行工具 24.0、Android CLI 1.1.17205650、VS Build Tools 18.13.2、MSVC 14.52.37025、Windows SDK 10.0.26100.0。见[迁移与验证结果](jdk25.md)。RC1 的 Windows 便携包使用 Oracle JDK 生成的运行时。更换构建机、发行版或分发方式时应重新核对随包条款。
 
 ## 反复投屏和资源采样
 

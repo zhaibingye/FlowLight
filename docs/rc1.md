@@ -10,11 +10,14 @@
 | --- | --- | --- |
 | 投影仪、盒子或电视 | `FlowLight-v1.0.0-rc.1-Receiver-Lite.apk` | Android 7.0 起。独立安装，打开后即可被搜索。依赖系统可用的 H.264 解码器 |
 | 安卓手机 | `FlowLight-v1.0.0-rc.1-Android.apk` | Android 8.0 起。支持整屏镜像，Android 10 起可选系统声音。单应用共享取决于系统授权界面 |
-| 开发者 | 标签 `v1.0.0-rc.1` 对应源码 | 包含 Android 两端与 Windows 发送端、构建脚本、测试和许可文件。见[构建说明](toolchain.md) |
+| 投影仪兼容版 | `FlowLight-v1.0.0-rc.1-Receiver.apk` | Android 7.0 起。含 H.264 软件解码库。不了解机器架构时选这个通用包 |
+| 投影仪单架构版 | `FlowLight-v1.0.0-rc.1-Receiver-<ABI>.apk` | 已知系统支持的 ABI 时，可选 armeabi-v7a、arm64-v8a、x86 或 x86_64。功能与通用包一致 |
+| Windows 电脑 | `FlowLight-v1.0.0-rc.1-Windows-x64.zip` | x64 便携包，解压即用。无需另装 Java |
+| 开发者 | `FlowLight-v1.0.0-rc.1-Source.zip` | 三端源码、构建脚本、测试和许可，另含 FFmpeg 9.1 原始源码、签名与配置。见[构建说明](toolchain.md) |
 
-- 首次使用时分别在投影和手机上安装对应 APK。接收端和发送端可装在同一台 Android 设备上。
+- 首次使用时投影仪优先试 Lite。系统 H.264 解码不可用时选兼容版，软件解码会增加处理器负担。手机投屏再装 Android 发送端。
 - 旧版开发包使用测试签名。系统提示签名冲突时，先确认是否接受丢失本机配对和设置。卸载同一应用的旧测试包会删除这些数据。换装后在另一端忘记旧设备，再重新配对。
-- 本版开始分别固定接收端和手机端的签名。各个接收版共用签名和包名，同一时间只能安装一个。以后优先使用相同应用、相同签名、版本号更高的 APK 更新。校验参考[签名证书的公开指纹](../distribution/signers.txt)和下载页的 SHA-256 清单。
+- 本版开始分别固定接收端和手机端的签名。各个接收版共用签名和包名，同一时间只能安装一个。以后优先使用相同应用、相同签名、版本号更高的 APK 更新。校验参考[签名证书的公开指纹](../distribution/signers.txt)和下载页的 `SHA256SUMS-RC1.txt`，覆盖 7 个 APK 及 2 个 ZIP。早期 `SHA256SUMS.txt` 只列手机端和 Lite。
 - 本版按候选版本发布。应用内的手动更新检查只查询正式版。没有账号、后台升级或自动下载。
 
 ## 第一次投屏
@@ -27,7 +30,7 @@
 
 ## 在 Windows 上使用
 
-依照[构建环境](toolchain.md)准备 JDK 25、Android SDK 和 Visual Studio Build Tools，运行 `./gradlew.bat :apps:desktop:portableZip`。完整解压 `build/distribution/windows` 下的 ZIP 到可写目录，从最外层 `FlowLight.exe` 启动。便携目录自带运行时。设置和身份放在程序目录内的 `data`，不要分享该目录。旧配置迁移见[升级步骤](m14.md)。投屏中关窗会最小化到托盘，空闲时关窗退出。
+完整解压 `FlowLight-v1.0.0-rc.1-Windows-x64.zip` 到可写目录，从最外层 `FlowLight.exe` 启动。便携目录自带运行时。设置和身份放在程序目录内的 `data`，不要分享该目录。旧配置迁移见[升级步骤](m14.md)。投屏中关窗会最小化到托盘，空闲时关窗退出。
 
 ## 常见问题
 
@@ -43,4 +46,4 @@
 
 Windows 本机、合成媒体与模拟器的结果分开记录。尚未验证实际坚果投影仪、实体热点、真实音画同步、端到端延迟或 8 小时连续投屏。4K 和 120 FPS 是可协商的上限，不能保证两者同时达到。低内存及旧系统会主动限制规格。
 
-本次提供 Android 发送端和 Lite 的签名包。两端使用[对应的运行时声明](../distribution/common/licenses/THIRD-PARTY.md)，应用代码按 [GPLv3](../LICENSE) 发布。兼容版接收端含 FFmpeg，Windows 便携版含裁剪 Java 运行时和原生组件。两类二进制在本地验证，仍需复核相应的[分发条件](m14.md#分发条件)，未列入本次公开附件。
+应用代码按 [GPLv3](../LICENSE) 发布。[分发记录](distribution-rc1.md)列出 FFmpeg 重链接方法、Windows 随包运行时的免费分发条件和第三方声明。GitHub 自动生成的源码快照不含 FFmpeg 归档，重建兼容版请下载上表的 `Source.zip`。

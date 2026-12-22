@@ -6,17 +6,18 @@
 
 ## 试用 1.0.0-rc.1
 
-[下载 Android 候选版](https://github.com/zhaibingye/FlowLight/releases/tag/v1.0.0-rc.1) · [选包和常见问题](docs/rc1.md) · [源码与构建](docs/toolchain.md) · [更新记录](CHANGELOG.md)
+[下载 Android 和 Windows 候选版](https://github.com/zhaibingye/FlowLight/releases/tag/v1.0.0-rc.1) · [选包和常见问题](docs/rc1.md) · [源码与构建](docs/toolchain.md) · [更新记录](CHANGELOG.md)
 
 | 设备 | 安装或构建 | 条件 |
 | --- | --- | --- |
-| 投影仪、电视、盒子 | `Receiver-Lite.apk` | Android 7.0+，使用设备的 H.264 解码器 |
+| 投影仪、电视、盒子 | `Receiver-Lite.apk` | Android 7.0+，优先试用系统 H.264 解码器 |
+| 需要兼容解码的投影仪 | `Receiver.apk` | Android 7.0+，含四种架构的 H.264 软件解码库。与 Lite 二选一 |
 | 安卓手机 | `Android.apk` | Android 8.0+。系统内音需 Android 10+ 及应用允许 |
-| Windows 电脑 | [从源码构建 x64 便携目录](docs/rc1.md#在-windows-上使用) | 使用最外层的 FlowLight.exe 启动 |
+| Windows 电脑 | [`Windows-x64.zip`](docs/rc1.md#在-windows-上使用) | 完整解压，使用最外层的 FlowLight.exe 启动 |
 
 首次使用时，让投影仪和手机或电脑连入允许设备互访的同一网络。打开接收端，在发送端点选设备并输入投影上的六位码。公共场所可取消勾选“记住此设备”。共享整屏时可传系统声音，单个应用和单个窗口只传画面。
 
-**从开发测试包迁移请先阅读[升级说明](docs/rc1.md#安装和升级)。** RC1 使用长期签名。Android 开发签名和长期签名不能互相覆盖。投影仪实机、实体热点和 8 小时长测暂未完成。见[验收记录](docs/performance.md#100-rc1-候选版)。完整兼容接收端及 Windows 二进制仅在本地验证，本次提供相应源码。
+**从开发测试包迁移请先阅读[升级说明](docs/rc1.md#安装和升级)。** RC1 使用长期签名。Android 开发签名和长期签名不能互相覆盖。投影仪实机、实体热点和 8 小时长测暂未完成。见[验收记录](docs/performance.md#100-rc1-候选版)。同页的 `FlowLight-v1.0.0-rc.1-Source.zip` 附带 FFmpeg 源码，`SHA256SUMS-RC1.txt` 覆盖全部安装包和源码包。
 
 ## 本地开发与试用
 
@@ -85,4 +86,4 @@ Windows x64 使用 Visual Studio 2026 Build Tools 与 JDK 25 LTS，运行 `./gra
 
 ## 许可
 
-流光采用 [GNU GPL v3.0](LICENSE)，项目标识使用 `GPL-3.0-only`。第三方库和运行时按各自许可证分发。首发前的源码与许可核对清单见[发布要求](docs/toolchain.md)。
+流光采用 [GNU GPL v3.0](LICENSE)，项目标识使用 `GPL-3.0-only`。第三方库和运行时按各自许可证分发。见 [RC1 分发记录](docs/distribution-rc1.md)及[构建要求](docs/toolchain.md)。

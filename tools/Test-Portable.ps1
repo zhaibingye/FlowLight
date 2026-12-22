@@ -81,7 +81,7 @@ try {
         foreach ($file in 'LICENSE','distribution/common/licenses/Apache-2.0.txt',
             'distribution/common/licenses/BouncyCastle.md','distribution/common/licenses/THIRD-PARTY.md',
             'distribution/desktop/licenses/Skia.txt','distribution/desktop/licenses/ICU-78.txt',
-            'distribution/desktop/licenses/Windows.md') {
+            'distribution/desktop/licenses/Skiko-NOTICES.txt','distribution/desktop/licenses/Windows.md') {
             $relative = $file -replace '^distribution/[^/]+/', ''
             if ((Get-FileHash -LiteralPath "$install/$relative").Hash -ne (Get-FileHash -LiteralPath "$project/$file").Hash) {
                 throw "Missing or stale license file $relative"
