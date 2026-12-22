@@ -1,0 +1,6 @@
+com.google.code.gson:gson:2.13.2
+com.google.errorprone:error_prone_annotations:2.41.0
+com.google.zxing:core:3.5.4
+org.bouncycastle:bcprov-jdk18on:1.87
+org.jetbrains.kotlin:kotlin-stdlib:2.5.0
+org.jetbrains:annotations:13.0

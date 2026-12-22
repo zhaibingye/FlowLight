@@ -1,0 +1,84 @@
+name: FlowLight checks
+
+'on':
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Android build components
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;30.0.16248370'
+      - name: Build four AVC libraries from verified source
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --retry 3 --location -o ffmpeg-9.1.tar.xz https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+          echo '1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmpeg-9.1.tar.xz' | sha256sum -c -
+          tar xf ffmpeg-9.1.tar.xz
+          cd "$GITHUB_WORKSPACE"
+          export FFSRC="$RUNNER_TEMP/ffmpeg-9.1" AVC_BUILD="$RUNNER_TEMP/avc"
+          export NDK="$ANDROID_HOME/ndk/30.0.16248370"
+          bash tools/build-avc.sh
+      - name: Run shared tests, check dependencies and build APKs
+        run: |
+          bash gradlew --console=plain --max-workers=3 -Pflowlight.abiSplits=true \
+            :verifyRuntimeInventory :shared:core:allTests :shared:transport:jvmTest \
+            :apps:android-receiver:assembleLite :apps:android-receiver:assembleBenchmark \
+            :apps:android-sender:assembleDebug :apps:android-receiver:lintDebug \
+            :apps:android-sender:lintDebug :platform:android-media:lintDebug \
+            :apps:android-receiver:assembleLiteRelease :apps:android-receiver:assembleRelease :apps:android-sender:assembleRelease \
+            :apps:android-receiver:lintLiteRelease :apps:android-receiver:lintRelease :apps:android-sender:lintRelease :platform:android-media:lintRelease
+      - name: Verify signatures, contents and alignment
+        shell: pwsh
+        run: |
+          $packages = @(./tools/Test-AndroidSet.ps1)
+          if ($packages.Count -ne 7) { throw 'Incomplete APK set' }
+          $packages.ForEach({ $_.Info.file })
+          $unsigned = @(./tools/Test-ReleaseBuild.ps1)
+          if ($unsigned.Count -ne 7) { throw 'Incomplete unsigned Release set' }
+          $unsigned.ForEach({ $_.file })
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install SDK for Gradle configuration
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-37.2' 'build-tools;37.0.0'
+      - name: Run desktop tests and build portable image
+        run: .\gradlew.bat --console=plain --max-workers=3 :apps:desktop:test :apps:desktop:portableZip :apps:desktop:prepareAndroidProbe
+      - name: Repeat synthetic cast and disconnect cycles
+        run: ./tools/Test-Lifecycle.ps1 -Rounds 3 -PlaySeconds 0 -HoldSeconds 0
+      - name: Inspect the Windows package without launching a GUI
+        run: |
+          $catalog = Get-Content -LiteralPath gradle/libs.versions.toml -Raw
+          if ($catalog -notmatch '(?m)^app\s*=\s*"([^"]+)"') { throw 'Missing version' }
+          $version = $Matches[1]
+          ./tools/Test-Portable.ps1 -Package "build/distribution/windows/FlowLight-Windows-x64-$version-local.zip" -ExpectedVersion $version -InspectOnly
+      - name: Check synthetic DNS records
+        run: |
+          .\tools\test-windows.cmd
+          if ($LASTEXITCODE) { throw 'Native probe build failed' }
+          .\build\windows\probe.exe --dns

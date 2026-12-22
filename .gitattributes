@@ -1,0 +1,13 @@
+* text=auto
+*.kt text eol=lf
+*.kts text eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jar binary
+*.mp4 binary
+*.png binary
+distribution/** text eol=lf
+LICENSE text eol=lf
