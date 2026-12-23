@@ -34,6 +34,16 @@ $sdk = Join-Path $HOME 'develop/Android/Sdk'
 
 仓库根目录的 `local.properties` 用 `sdk.dir=` 指向实际 SDK 目录。建议使用正斜杠，此文件不提交。无需持久修改机器级环境变量。生成兼容接收端前先按[原生库说明](../platform/ffmpeg/README.md)准备源码和 GNU Make。普通构建与自检命令见[当前验证记录](jdk25.md)。
 
+### 构建开发包
+
+完成上述配置后，在仓库根目录用 PowerShell 运行所需的命令。开发用 APK 采用测试签名，安装前请注意与[发布版的签名区别](rc1.md#安装和升级)。
+
+| 开发包 | 命令 |
+| --- | --- |
+| 轻量接收端与手机发送端 | `./gradlew.bat :apps:android-receiver:assembleLite :apps:android-sender:assembleDebug` |
+| 兼容接收端 | 先[构建 FFmpeg 解码库](../platform/ffmpeg/README.md)，再运行 `./gradlew.bat :apps:android-receiver:assembleBenchmark` |
+| Windows x64 便携包 | `./gradlew.bat :apps:desktop:portableZip`，ZIP 在 `build/distribution/windows/` |
+
 ### 本机终端
 
 在项目根目录执行 [Use-FlowLight.ps1](../tools/Use-FlowLight.ps1) 可为本次 PowerShell 会话配置命令行工具。该脚本读取本机 JDK 和 `sdk.dir`，检查版本并把对应的命令加入本次会话的 PATH。无需管理员权限，关闭终端后失效。Gradle 构建不依赖这个额外步骤。
